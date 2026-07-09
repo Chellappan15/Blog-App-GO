@@ -4,141 +4,185 @@ import {
   Text,
   View,
   ScrollView,
+  TextInput,
   TouchableOpacity,
+  Image,
+  SafeAreaView,
   Dimensions,
-  StatusBar,
 } from 'react-native';
 
 const { width } = Dimensions.get('window');
 
-const CATEGORIES = ['All', 'Tech', 'Design', 'Business', 'Lifestyle', 'Health'];
-
-const FEATURED_POST = {
-  id: '1',
-  title: 'The Future of Mobile Interfaces: Gestures Over Buttons',
-  excerpt: 'How spatial computing and minimal UI are changing how we interact with our screens...',
-  author: 'Sarah Jenkins',
-  date: 'July 8, 2026',
-  readTime: '5 min read',
-  category: 'Design',
-};
-
-const RECENT_POSTS = [
+// Mock data for the UI
+const TRENDING_POSTS = [
   {
-    id: '2',
-    title: 'Demystifying React Native Architecture',
-    excerpt: 'An in-depth look into the New Architecture, Fabric, and TurboModules.',
-    date: 'July 6, 2026',
-    readTime: '8 min read',
-    category: 'Tech',
+    id: '1',
+    title: 'Designing Interfaces That Feel Alive',
+    category: 'Design',
+    readTime: '5 min read',
+    image: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=500&auto=format&fit=crop&q=60',
   },
   {
-    id: '3',
-    title: '10 Minimalist Workspaces for Productivity',
-    excerpt: 'Curated setups designed to maximize focus and reduce cognitive overload.',
-    date: 'July 5, 2026',
-    readTime: '4 min read',
-    category: 'Lifestyle',
+    id: '2',
+    title: 'The Future of Native App Development in 2026',
+    category: 'Tech',
+    readTime: '8 min read',
+    image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&auto=format&fit=crop&q=60',
   },
 ];
 
-export default function BlogLandingPage() {
+const RECENT_POSTS = [
+  {
+    id: '3',
+    title: 'Mastering Layouts with Flexbox',
+    category: 'Development',
+    date: 'July 8',
+    author: 'Sarah Chen',
+    image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&auto=format&fit=crop&q=60',
+  },
+  {
+    id: '4',
+    title: 'Why Typography Rules the Web',
+    category: 'Typography',
+    date: 'July 5',
+    author: 'Marcus Vance',
+    image: 'https://images.unsplash.com/photo-1561070791-26c113006238?w=500&auto=format&fit=crop&q=60',
+  },
+  {
+    id: '5',
+    title: 'Building Consistent Design Systems',
+    category: 'Product',
+    date: 'July 2',
+    author: 'Elena Rostova',
+    image: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=500&auto=format&fit=crop&q=60',
+  },
+];
+
+const CATEGORIES = ['All', 'Tech', 'Design', 'Development', 'Product'];
+
+export default function BlogLandingScreen() {
   const [activeCategory, setActiveCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
   return (
-    <>
-      <StatusBar barStyle="dark-content" />
-      
-      {/* Header */}
+    <View style={styles.container}>
+      {/* Fixed Top Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.headerGreeting}>Good morning,</Text>
-          <Text style={styles.headerTitle}>Ink & Thought</Text>
+          <Text style={styles.greeting}>Good Morning,</Text>
+          <Text style={styles.username}>Reader 👋</Text>
         </View>
-        <TouchableOpacity style={styles.profileButton}>
-          <Text style={styles.profileInitials}>JD</Text>
+        <TouchableOpacity style={styles.avatarContainer}>
+          <Image
+            source={{ uri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80' }}
+            style={styles.avatar}
+          />
         </TouchableOpacity>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        
-        {/* Featured Section */}
-        <Text style={styles.sectionTitle}>Featured Article</Text>
-        <TouchableOpacity style={styles.featuredCard} activeOpacity={0.9}>
-          {/* Visual placeholder for an image background / accent */}
-          <View style={styles.featuredImagePlaceholder}>
-            <Text style={styles.categoryBadge}>{FEATURED_POST.category}</Text>
-          </View>
-          <View style={styles.featuredBody}>
-            <Text style={styles.featuredTitle}>{FEATURED_POST.title}</Text>
-            <Text style={styles.featuredExcerpt} numberOfLines={2}>
-              {FEATURED_POST.excerpt}
-            </Text>
-            <View style={styles.metaRow}>
-              <Text style={styles.metaText}>{FEATURED_POST.author}</Text>
-              <Text style={styles.metaDot}>•</Text>
-              <Text style={styles.metaText}>{FEATURED_POST.readTime}</Text>
-            </View>
-          </View>
-        </TouchableOpacity>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollPadding}>
+        {/* Search Bar */}
+        <View style={styles.searchContainer}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search articles, topics, authors..."
+            placeholderTextColor="#64748b"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+        </View>
 
-        {/* Category Selector */}
-        <View style={styles.categoryContainer}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryScroll}>
-            {CATEGORIES.map((category) => (
-              <TouchableOpacity
-                key={category}
+        {/* Horizontal Categories Row */}
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false} 
+          style={styles.categoriesContainer}
+        >
+          {CATEGORIES.map((cat) => (
+            <TouchableOpacity
+              key={cat}
+              onPress={() => setActiveCategory(cat)}
+              style={[
+                styles.categoryChip,
+                activeCategory === cat && styles.categoryChipActive,
+              ]}
+            >
+              <Text
                 style={[
-                  styles.categoryTab,
-                  activeCategory === category && styles.categoryTabActive,
+                  styles.categoryText,
+                  activeCategory === cat && styles.categoryTextActive,
                 ]}
-                onPress={() => setActiveCategory(category)}
               >
-                <Text
-                  style={[
-                    styles.categoryTabText,
-                    activeCategory === category && styles.categoryTabTextActive,
-                  ]}
-                >
-                  {category}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
+                {cat}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
 
-        {/* Recent Posts Feed */}
-        <View style={styles.recentHeaderRow}>
-          <Text style={styles.sectionTitle}>Recent Stories</Text>
+        {/* Trending Section */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Trending Stories</Text>
           <TouchableOpacity>
-            <Text style={styles.seeAllLink}>See all</Text>
+            <Text style={styles.seeAllText}>See all</Text>
           </TouchableOpacity>
         </View>
 
-        {RECENT_POSTS.map((post) => (
-          <TouchableOpacity key={post.id} style={styles.postRow} activeOpacity={0.7}>
-            <View style={styles.postTextContainer}>
-              <Text style={styles.postCategory}>{post.category}</Text>
-              <Text style={styles.postTitle} numberOfLines={2}>{post.title}</Text>
-              <View style={styles.metaRow}>
-                <Text style={styles.metaText}>{post.date}</Text>
-                <Text style={styles.metaDot}>•</Text>
-                <Text style={styles.metaText}>{post.readTime}</Text>
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false} 
+          snapToInterval={width * 0.75 + 16}
+          decelerationRate="fast"
+          style={styles.trendingContainer}
+        >
+          {TRENDING_POSTS.map((post) => (
+            <TouchableOpacity key={post.id} style={styles.trendingCard}>
+              <Image source={{ uri: post.image }} style={styles.trendingImage} />
+              <View style={styles.trendingOverlay}>
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{post.category}</Text>
+                </View>
+                <Text style={styles.trendingTitle} numberOfLines={2}>
+                  {post.title}
+                </Text>
+                <Text style={styles.trendingMeta}>{post.readTime}</Text>
               </View>
-            </View>
-            {/* Small right thumbnail placeholder */}
-            <View style={styles.thumbnailPlaceholder} />
-          </TouchableOpacity>
-        ))}
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* Recent Articles Section */}
+        <Text style={styles.sectionTitleVertical}>Recent Articles</Text>
+        
+        <View style={styles.verticalList}>
+          {RECENT_POSTS.map((post) => (
+            <TouchableOpacity key={post.id} style={styles.articleCard}>
+              <Image source={{ uri: post.image }} style={styles.articleImage} />
+              <View style={styles.articleContent}>
+                <Text style={styles.articleCategory}>{post.category}</Text>
+                <Text style={styles.articleTitle} numberOfLines={2}>
+                  {post.title}
+                </Text>
+                <View style={styles.articleFooter}>
+                  <Text style={styles.articleMeta}>{post.author}</Text>
+                  <Text style={styles.articleMetaDot}>•</Text>
+                  <Text style={styles.articleMeta}>{post.date}</Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
       </ScrollView>
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: '#0f172a', // Matching premium slate dark background
+  },
+  scrollPadding: {
+    paddingBottom: 32,
   },
   header: {
     flexDirection: 'row',
@@ -148,175 +192,189 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 8,
   },
-  headerGreeting: {
+  greeting: {
     fontSize: 14,
-    color: '#8E8E93',
-    fontWeight: '500',
+    color: '#94a3b8',
   },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: '#1C1C1E',
-    letterSpacing: -0.5,
-  },
-  profileButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#E5E5EA',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#D1D1D6',
-  },
-  profileInitials: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#3A3A3C',
-  },
-  scrollContent: {
-    paddingBottom: 40,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#1C1C1E',
-    paddingHorizontal: 24,
-    marginTop: 24,
-    marginBottom: 12,
-    letterSpacing: -0.3,
-  },
-  featuredCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    marginHorizontal: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 3,
-    overflow: 'hidden',
-  },
-  featuredImagePlaceholder: {
-    height: 180,
-    backgroundColor: '#1C1C1E', // Dark dramatic background for contrast
-    padding: 16,
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
-  },
-  categoryBadge: {
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '600',
-    overflow: 'hidden',
-  },
-  featuredBody: {
-    padding: 20,
-  },
-  featuredTitle: {
+  username: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#1C1C1E',
-    lineHeight: 28,
-    marginBottom: 8,
+    fontWeight: 'bold',
+    color: '#f8fafc',
+    marginTop: 2,
   },
-  featuredExcerpt: {
-    fontSize: 14,
-    color: '#636366',
-    lineHeight: 20,
-    marginBottom: 16,
+  avatarContainer: {
+    borderWidth: 2,
+    borderColor: '#6366f1',
+    borderRadius: 24,
+    padding: 2,
   },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  avatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
   },
-  metaText: {
-    fontSize: 12,
-    color: '#8E8E93',
-    fontWeight: '500',
-  },
-  metaDot: {
-    fontSize: 12,
-    color: '#C7C7CC',
-    marginHorizontal: 6,
-  },
-  categoryContainer: {
-    marginTop: 24,
-  },
-  categoryScroll: {
+  searchContainer: {
     paddingHorizontal: 24,
+    marginTop: 20,
   },
-  categoryTab: {
+  searchInput: {
+    backgroundColor: '#1e293b',
+    color: '#f8fafc',
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 15,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  categoriesContainer: {
+    paddingLeft: 24,
+    marginTop: 20,
+    marginBottom: 10,
+    flexDirection: 'row',
+  },
+  categoryChip: {
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 20,
-    backgroundColor: '#E5E5EA',
-    marginRight: 8,
+    backgroundColor: '#1e293b',
+    marginRight: 10,
+    borderWidth: 1,
+    borderColor: '#334155',
   },
-  categoryTabActive: {
-    backgroundColor: '#1C1C1E',
+  categoryChipActive: {
+    backgroundColor: '#6366f1',
+    borderColor: '#6366f1',
   },
-  categoryTabText: {
+  categoryText: {
+    color: '#94a3b8',
     fontSize: 14,
     fontWeight: '600',
-    color: '#636366',
   },
-  categoryTabTextActive: {
-    color: '#FFFFFF',
+  categoryTextActive: {
+    color: '#ffffff',
   },
-  recentHeaderRow: {
+  sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'baseline',
-    paddingRight: 24,
-    marginTop: 12,
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    marginTop: 28,
+    marginBottom: 16,
   },
-  seeAllLink: {
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#f8fafc',
+  },
+  seeAllText: {
+    color: '#6366f1',
     fontSize: 14,
     fontWeight: '600',
-    color: '#007AFF',
   },
-  postRow: {
-    flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    marginHorizontal: 24,
-    marginTop: 12,
-    padding: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    elevation: 2,
+  trendingContainer: {
+    paddingLeft: 24,
   },
-  postTextContainer: {
-    flex: 1,
-    paddingRight: 16,
+  trendingCard: {
+    width: width * 0.75,
+    height: 220,
+    borderRadius: 20,
+    marginRight: 16,
+    overflow: 'hidden',
+    position: 'relative',
   },
-  postCategory: {
+  trendingImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  trendingOverlay: {
+    // ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(15, 23, 42, 0.55)', // Gradient-like fallback overlay
+    padding: 20,
+    justifyContent: 'flex-end',
+  },
+  badge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#10b981', // Emerald green accent
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginBottom: 10,
+  },
+  badgeText: {
+    color: '#ffffff',
     fontSize: 11,
-    fontWeight: '700',
-    color: '#007AFF',
+    fontWeight: 'bold',
     textTransform: 'uppercase',
-    marginBottom: 4,
-    letterSpacing: 0.5,
   },
-  postTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1C1C1E',
-    lineHeight: 22,
+  trendingTitle: {
+    color: '#ffffff',
+    fontSize: 18,
+    fontWeight: 'bold',
+    lineHeight: 24,
     marginBottom: 8,
   },
-  thumbnailPlaceholder: {
-    width: 80,
-    height: 80,
+  trendingMeta: {
+    color: '#cbd5e1',
+    fontSize: 12,
+  },
+  sectionTitleVertical: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#f8fafc',
+    paddingHorizontal: 24,
+    marginTop: 32,
+    marginBottom: 16,
+  },
+  verticalList: {
+    paddingHorizontal: 24,
+  },
+  articleCard: {
+    flexDirection: 'row',
+    backgroundColor: '#1e293b',
+    borderRadius: 16,
+    padding: 12,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  articleImage: {
+    width: 90,
+    height: 90,
     borderRadius: 12,
-    backgroundColor: '#E5E5EA',
+    resizeMode: 'cover',
+  },
+  articleContent: {
+    flex: 1,
+    paddingLeft: 16,
+    justifyContent: 'center',
+  },
+  articleCategory: {
+    color: '#6366f1',
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    marginBottom: 4,
+  },
+  articleTitle: {
+    color: '#f8fafc',
+    fontSize: 15,
+    fontWeight: 'bold',
+    lineHeight: 20,
+    marginBottom: 8,
+  },
+  articleFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  articleMeta: {
+    color: '#64748b',
+    fontSize: 12,
+  },
+  articleMetaDot: {
+    color: '#64748b',
+    paddingHorizontal: 4,
+    fontSize: 12,
   },
 });
