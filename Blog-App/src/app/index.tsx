@@ -97,7 +97,7 @@ export default function AuthPage() {
             <TouchableOpacity 
               style={styles.primaryButton} 
               activeOpacity={0.8}
-              onPress={() => {}}
+              onPress={() => }
             >
               <Text style={styles.primaryButtonText}>
                 {isLogin ? 'Get Started' : 'Sign Up'}
