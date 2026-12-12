@@ -19,7 +19,6 @@ export default function AuthScreen() {
 
   const handleSubmit = () => {
     if (isLogin) {
-      console.log('Logging in with:', email, password);
       router.push('/(tabs)');
     } else {
       console.log('Signing up with:', name, email, password);

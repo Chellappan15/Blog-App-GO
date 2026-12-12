@@ -2,6 +2,17 @@
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
+## Connect to the blog API
+
+Run the Go backend and its MySQL database before opening the app. The client
+defaults to port 5000 on localhost, or `10.0.2.2` in the Android emulator.
+For a physical device or hosted API, set `EXPO_PUBLIC_BLOG_API_URL` in
+`.env.local` to the backend URL reachable from that device.
+
+For local web development, start the Go backend with `BLOG_WEB_ORIGIN` set to
+the exact Expo web origin, for example `http://localhost:8081`. Then run
+`npm run web`. Use the same host and port in the browser as in that setting.
+
 ## Get started
 
 1. Install dependencies
